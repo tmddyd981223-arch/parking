@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주차 연락처 QR 생성기</title>
+<style>
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;
+    background:#f1f5f9; color:#0f172a; margin:0; padding:32px 16px;
+    display:flex; justify-content:center;
+  }
+  .wrap{width:100%; max-width:520px;}
+  h1{font-size:22px; margin:0 0 4px;}
+  .lead{color:#64748b; font-size:14px; margin:0 0 24px; line-height:1.5;}
+  .panel{background:#fff; border-radius:18px; padding:22px; box-shadow:0 6px 24px rgba(0,0,0,.06); margin-bottom:18px;}
+  label{display:block; font-weight:700; font-size:14px; margin:14px 0 6px;}
+  label:first-child{margin-top:0;}
+  .hint{font-weight:400; color:#94a3b8; font-size:12px;}
+  input{
+    width:100%; padding:12px 14px; font-size:15px;
+    border:1.5px solid #e2e8f0; border-radius:11px; outline:none;
+  }
+  input:focus{border-color:#2563eb;}
+  button{
+    cursor:pointer; border:none; font-family:inherit;
+  }
+  .gen{
+    width:100%; margin-top:18px; padding:15px; font-size:16px; font-weight:800;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border-radius:12px;
+  }
+  .gen:active{filter:brightness(.95);}
+  #out{text-align:center; display:none;}
+  #qrbox{display:inline-block; padding:18px; background:#fff; border-radius:14px; border:1px solid #e2e8f0;}
+  #qrbox img, #qrbox canvas{display:block;}
+  .dl{
+    margin-top:16px; padding:13px 22px; font-size:15px; font-weight:700;
+    background:#16a34a; color:#fff; border-radius:11px;
+  }
+  .urlshow{margin-top:14px; font-size:12px; color:#64748b; word-break:break-all;}
+  .err{color:#dc2626; font-size:13px; margin-top:10px; display:none;}
+  code{background:#f1f5f9; padding:2px 6px; border-radius:5px; font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 주차 연락처 QR 생성기</h1>
+  <p class="lead">GitHub Pages에 올린 <b>안내 페이지 주소</b>를 넣고 QR을 만드세요.<br>
+     이 QR을 인쇄해 차에 두면 됩니다. (번호 자체는 QR에 안 들어가요)</p>
+
+  <div class="panel">
+    <label>안내 페이지 주소 (URL)
+      <span class="hint">예: https://내아이디.github.io/parking/</span>
+    </label>
+    <input id="url" type="url" placeholder="https://your-id.github.io/parking/"
+           inputmode="url" autocapitalize="off" autocorrect="off">
+
+    <button class="gen" id="genBtn">QR 코드 만들기</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="panel" id="out">
+    <div id="qrbox"></div>
+    <div><button class="dl" id="dlBtn">📥 PNG 이미지로 저장</button></div>
+    <div class="urlshow" id="urlshow"></div>
+  </div>
+</div>
+
+<!-- QR 라이브러리 (인터넷 연결 필요) -->
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let qr = null;
+
+  function showErr(msg){ const e=$("err"); e.textContent=msg; e.style.display="block"; }
+  function clearErr(){ $("err").style.display="none"; }
+
+  function makeQR(){
+    clearErr();
+    let url = $("url").value.trim();
+    if(!url){ showErr("페이지 주소를 입력하세요."); return; }
+    if(!/^https?:\/\//i.test(url)){ url = "https://" + url; }
+    if(typeof QRCode === "undefined"){
+      showErr("QR 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침 해주세요.");
+      return;
+    }
+    $("qrbox").innerHTML = "";
+    qr = new QRCode($("qrbox"), {
+      text: url,
+      width: 480,
+      height: 480,
+      correctLevel: QRCode.CorrectLevel.M  // 약간의 손상에도 인식
+    });
+    $("urlshow").textContent = url;
+    $("out").style.display = "block";
+    $("out").scrollIntoView({behavior:"smooth"});
+  }
+
+  function download(){
+    // qrcodejs 는 canvas 또는 img 로 그림 → 둘 다 대응
+    const cv = $("qrbox").querySelector("canvas");
+    const img = $("qrbox").querySelector("img");
+    let dataUrl = null;
+    if(cv){ dataUrl = cv.toDataURL("image/png"); }
+    else if(img){ dataUrl = img.src; }
+    if(!dataUrl){ showErr("이미지를 가져오지 못했어요. 다시 생성해 주세요."); return; }
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "주차연락처_QR.png";
+    a.click();
+  }
+
+  $("genBtn").addEventListener("click", makeQR);
+  $("dlBtn").addEventListener("click", download);
+  $("url").addEventListener("keydown", e => { if(e.key==="Enter") makeQR(); });
+</script>
+</body>
+</html>

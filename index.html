@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e293b">
+<meta name="robots" content="noindex, nofollow">
+<title>잠시 주차중입니다</title>
+<style>
+  :root{
+    --bg1:#1e293b; --bg2:#0f172a;
+    --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --call:#16a34a; --call2:#15803d;
+    --sms:#2563eb; --sms2:#1d4ed8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px; min-height:100dvh;
+  }
+  .card{
+    width:100%; max-width:420px;
+    background:var(--card); border-radius:28px;
+    padding:32px 24px 28px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    text-align:center;
+    animation:rise .45s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(16px) scale(.98);} to{opacity:1; transform:none;}}
+  .emoji{font-size:54px; line-height:1; margin-bottom:14px;}
+  h1{margin:0 0 6px; font-size:24px; font-weight:800; letter-spacing:-.02em;}
+  .sub{margin:0 0 26px; color:var(--muted); font-size:15px; line-height:1.5;}
+  .btns{display:flex; flex-direction:column; gap:14px;}
+  a.btn{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    text-decoration:none; color:#fff; font-weight:700; font-size:19px;
+    padding:18px; border-radius:18px;
+    transition:transform .08s ease, filter .15s ease;
+    box-shadow:0 8px 20px rgba(0,0,0,.18);
+  }
+  a.btn:active{transform:scale(.97); filter:brightness(.95);}
+  .btn .ic{font-size:24px;}
+  .call{background:linear-gradient(135deg,var(--call),var(--call2));}
+  .sms{background:linear-gradient(135deg,var(--sms),var(--sms2));}
+  .foot{margin-top:22px; font-size:12px; color:#94a3b8;}
+  .foot b{color:#64748b; font-weight:600;}
+  .priv{margin-top:6px; font-size:11px; color:#cbd5e1;}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="emoji" id="emoji">🚗</div>
+    <h1 id="title">잠시 주차중입니다</h1>
+    <p class="sub" id="subtitle">차량 이동이 필요하시면<br>아래 버튼으로 연락 주세요. 바로 가겠습니다 🙏</p>
+
+    <div class="btns">
+      <a class="btn call" id="callBtn" href="#">
+        <span class="ic">📞</span><span>전화 걸기</span>
+      </a>
+      <a class="btn sms" id="smsBtn" href="#">
+        <span class="ic">💬</span><span>문자 보내기</span>
+      </a>
+    </div>
+
+    <p class="foot"><b id="footName">차주 드림</b></p>
+    <p class="priv">개인정보 보호를 위해 번호는 표시하지 않습니다.</p>
+  </main>
+
+<script>
+/* ============================================================
+   여기 4줄만 본인 정보로 바꾸세요. (번호는 화면에 안 보입니다)
+   ============================================================ */
+const CONFIG = {
+  phoneEnc: "MDEwLTM0OTMtMjQxOA==",                // 번호(base64로 가림). 바꾸려면 새 번호를 base64 인코딩해 교체
+  smsText:  "차량 이동 부탁드립니다.", // 문자 기본 내용
+  title:    "잠시 주차중입니다",                     // 페이지 제목
+  footName: "차주 드림"                              // 하단 서명 (예: "홍길동 드림")
+};
+/* ============================================================ */
+
+(function(){
+  const phone = decodeURIComponent(escape(atob(CONFIG.phoneEnc)));  // base64 → 원래 번호
+  const tel = phone.replace(/[^0-9+]/g, "");             // 하이픈/공백 제거
+  const isiOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const body = encodeURIComponent(CONFIG.smsText);
+  // iOS 와 Android 의 sms body 구분자가 달라서 분기
+  const smsHref = isiOS ? `sms:${tel}&body=${body}` : `sms:${tel}?body=${body}`;
+
+  document.getElementById("callBtn").href = `tel:${tel}`;
+  document.getElementById("smsBtn").href  = smsHref;
+  document.getElementById("title").textContent    = CONFIG.title;
+  document.title                                   = CONFIG.title;
+  document.getElementById("footName").textContent  = CONFIG.footName;
+})();
+</script>
+</body>
+</html>
